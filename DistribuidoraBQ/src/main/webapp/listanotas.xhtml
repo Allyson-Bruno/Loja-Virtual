@@ -32,6 +32,18 @@
                 <p:column headerText="CNPJ">
                     #{nota.cnpj}
                 </p:column>
+                
+                <p:column headerText="Código">
+				    #{p.codigo}
+				</p:column>
+				
+				<p:column headerText="Estoque">
+				    #{p.quantidadeEstoque}
+				</p:column>
+				
+				<p:column headerText="Categoria">
+				    #{p.categoria.nome}
+				</p:column>
 
                 <p:column headerText="Data">
                     <h:outputText value="#{nota.data}">
