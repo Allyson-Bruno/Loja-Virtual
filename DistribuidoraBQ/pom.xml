@@ -94,25 +94,42 @@
                     <artifactId>hibernate-validator</artifactId>
                     <version>9.1.6.Final</version>
                 </dependency>
+                
+                <!-- API para mapear XML em objetos Java -->
+				<dependency>
+				    <groupId>jakarta.xml.bind</groupId>
+				    <artifactId>jakarta.xml.bind-api</artifactId>
+				    <version>4.0.2</version>
+				    <scope>provided</scope>
+				</dependency>
 
             </dependencies>
         </profile>
 
-        <!-- Perfil para o WildFly -->
-        <profile>
-            <id>wildfly</id>
 
-            <dependencies>
-
-                <dependency>
-                    <groupId>jakarta.platform</groupId>
-                    <artifactId>jakarta.jakartaee-api</artifactId>
-                    <version>11.0.0</version>
-                    <scope>provided</scope>
-                </dependency>
-
-            </dependencies>
-        </profile>
+	<!-- Perfil para o WildFly -->
+	<profile>
+	    <id>wildfly</id>
+	
+	    <dependencies>
+	
+	        <dependency>
+	            <groupId>jakarta.platform</groupId>
+	            <artifactId>jakarta.jakartaee-api</artifactId>
+	            <version>11.0.0</version>
+	            <scope>provided</scope>
+	        </dependency>
+	
+	        <!-- API para leitura e mapeamento XML -->
+	        <dependency>
+	            <groupId>jakarta.xml.bind</groupId>
+	            <artifactId>jakarta.xml.bind-api</artifactId>
+	            <version>4.0.2</version>
+	            <scope>provided</scope>
+	        </dependency>
+	
+	    </dependencies>
+	</profile>
 
     </profiles>
 

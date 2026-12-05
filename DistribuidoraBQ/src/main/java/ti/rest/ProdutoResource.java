@@ -19,6 +19,7 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
+import ti.dto.LoteImportacaoDTO;
 import ti.dto.ProdutoEntradaDTO;
 import ti.ejb.ProdutoEJB;
 import ti.ejb.ProdutoRegraException;
@@ -63,11 +64,9 @@ public class ProdutoResource {
     }
     
 
-@POST
-@Consumes(MediaType.APPLICATION_JSON)
-public Response cadastrar(
-        ProdutoEntradaDTO dados,
-        @Context UriInfo uriInfo) {
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response cadastrar( ProdutoEntradaDTO dados, @Context UriInfo uriInfo) {
 
     try {
 
@@ -96,75 +95,96 @@ public Response cadastrar(
 	}
 
 
-@PUT
-@Path("/{id}")
-@Consumes(MediaType.APPLICATION_JSON)
-public Response atualizar(
-        @PathParam("id") Long id,
-        ProdutoEntradaDTO dados) {
+	@PUT
+	@Path("/{id}")
+	@Consumes(MediaType.APPLICATION_JSON)
+	public Response atualizar(
+	        @PathParam("id") Long id,
+	        ProdutoEntradaDTO dados) {
+	
+	    try {
+	
+	        Produto produto = produtoEJB.atualizar(id, dados);
+	
+	        // Produto não encontrado.
+	        if (produto == null) {
+	            return Response.status(
+	                    Response.Status.NOT_FOUND)
+	                    .entity(Map.of(
+	                        "erro", "Produto não encontrado."
+	                    ))
+	                    .build();
+	        }
+	
+	        // Produto atualizado com sucesso.
+	        return Response.ok(produto).build();
+	
+	    } catch (ProdutoRegraException e) {
+	
+	        int status = e.getTipo()
+	                == ProdutoRegraException.Tipo.DUPLICIDADE
+	                ? 409
+	                : 400;
+	
+	        return Response.status(status)
+	                .entity(Map.of("erro", e.getMessage()))
+	                .build();
+	    }
+	}
 
-    try {
+	
+	@DELETE
+	@Path("/{id}")
+	public Response excluir(@PathParam("id") Long id) {
+	
+	    try {
+	
+	        boolean excluido = produtoEJB.excluir(id);
+	
+	        // Produto inexistente.
+	        if (!excluido) {
+	            return Response.status(
+	                    Response.Status.NOT_FOUND)
+	                    .entity(Map.of(
+	                        "erro", "Produto não encontrado."
+	                    ))
+	                    .build();
+	        }
+	
+	        // Exclusão realizada.
+	        return Response.noContent().build();
+	
+	    } catch (ProdutoRegraException e) {
+	
+	        return Response.status(
+	                Response.Status.CONFLICT)
+	                .entity(Map.of(
+	                    "erro", e.getMessage()
+	                ))
+	                .build();
+	    }
+	}
 
-        Produto produto = produtoEJB.atualizar(id, dados);
 
-        // Produto não encontrado.
-        if (produto == null) {
-            return Response.status(
-                    Response.Status.NOT_FOUND)
-                    .entity(Map.of(
-                        "erro", "Produto não encontrado."
-                    ))
-                    .build();
-        }
+	@POST
+	@Path("/importacao")
+	@Consumes(MediaType.APPLICATION_JSON)
+	public Response importarJson(LoteImportacaoDTO lote) {
+	
+	    try {
+	
+	        Map<String, Integer> resultado = produtoEJB.importar(lote);
+	
+	        return Response.ok(resultado).build();
+	
+	    } catch (ProdutoRegraException e) {
+	
+	        return Response.status(Response.Status.BAD_REQUEST)
+	                .entity(Map.of(
+	                    "erro", e.getMessage()
+	                ))
+	                .build();
+	    }
+	}
 
-        // Produto atualizado com sucesso.
-        return Response.ok(produto).build();
-
-    } catch (ProdutoRegraException e) {
-
-        int status = e.getTipo()
-                == ProdutoRegraException.Tipo.DUPLICIDADE
-                ? 409
-                : 400;
-
-        return Response.status(status)
-                .entity(Map.of("erro", e.getMessage()))
-                .build();
-    }
-}
-
-
-@DELETE
-@Path("/{id}")
-public Response excluir(@PathParam("id") Long id) {
-
-    try {
-
-        boolean excluido = produtoEJB.excluir(id);
-
-        // Produto inexistente.
-        if (!excluido) {
-            return Response.status(
-                    Response.Status.NOT_FOUND)
-                    .entity(Map.of(
-                        "erro", "Produto não encontrado."
-                    ))
-                    .build();
-        }
-
-        // Exclusão realizada.
-        return Response.noContent().build();
-
-    } catch (ProdutoRegraException e) {
-
-        return Response.status(
-                Response.Status.CONFLICT)
-                .entity(Map.of(
-                    "erro", e.getMessage()
-                ))
-                .build();
-    }
-}
-
-    
-}
+}//class ProdutoResource.
