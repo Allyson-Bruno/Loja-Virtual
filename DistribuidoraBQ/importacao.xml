@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<lote>
+    <produtos>
+
+        <produto>
+            <codigo>BALA-001</codigo>
+            <quantidade>3</quantidade>
+        </produto>
+
+        <produto>
+            <codigo>CHICLE-XML-001</codigo>
+            <nome>Chiclete de Menta</nome>
+            <descricao>Pacote com 10 unidades</descricao>
+            <preco>3.50</preco>
+            <quantidade>8</quantidade>
+            <categoriaId>4</categoriaId>
+        </produto>
+
+    </produtos>
+</lote>

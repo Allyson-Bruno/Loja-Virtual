@@ -1,0 +1,17 @@
+
+{
+  "produtos": [
+    {
+      "codigo": "BALA-001",
+      "quantidade": 5
+    },
+    {
+      "codigo": "MENTA-IMP-001",
+      "nome": "Pastilha de Menta",
+      "descricao": "Pacote de 50 gramas",
+      "preco": 4.5,
+      "quantidade": 12,
+      "categoriaId": 4
+    }
+  ]
+}

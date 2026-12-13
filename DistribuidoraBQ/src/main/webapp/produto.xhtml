@@ -1,82 +1,220 @@
-<?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:h="http://java.sun.com/jsf/html"
-	xmlns:f="http://java.sun.com/jsf/core" xmlns:p="primefaces">
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="primefaces"
+      xmlns:pt="jakarta.faces.passthrough">
 
 <ui:composition template="/_template.xhtml">
-	<ui:define name="corpo">
-		<h:outputScript name="jsf.js" library="javax.faces" target="head"></h:outputScript>
-		<h:form id="cadastro">
-			<h:messages styleClass="erros" />
-			<h2>
-				<h:outputText value="Novo Produto"
-					rendered="#{empty produtoMB.produto.id}" />
-				<h:outputText value="Editar Produto"
-					rendered="#{not empty produtoMB.produto.id}" />
-			</h2>
-			<fieldset>
-				<legend>Dados do Produto</legend>
-				<h:outputLabel value="Nome" for="nome" />
-				<h:inputText id="nome" value="#{produtoMB.produto.nome}">
-					<f:validator validatorId="comecaComMaiuscula"></f:validator>
-				</h:inputText>
-				<h:outputLabel value="Descrição" for="descricao" />
-				<h:inputText id="descricao" value="#{produtoMB.produto.descricao}"></h:inputText>
-				<h:outputLabel value="Preço" for="preco"></h:outputLabel>
-				<h:inputText type="number" id="preco"
-					value="#{produtoMB.produto.preco}" required="true"
-					requiredMessage="Campo Preço é obrigatório"></h:inputText>
-				
+    <ui:define name="corpo">
 
-				<h:commandButton value="Gravar" action="#{produtoMB.grava}"
-					style="display: inline">
-					<f:ajax execute="@form" render=":lista :cadastro" />
-				</h:commandButton>
-				<h:commandButton value="Cancelar" action="#{produtoMB.cancela}"
-					rendered="#{not empty produtoMB.produto.nome}"
-					style="display: inline; margin-left: 8px; ">
-					<f:ajax execute="@form" render=":cadastro" />
-				</h:commandButton>
-			</fieldset>
-		</h:form>
-		<h:form id="lista">
-			<h2>Lista de Produtos</h2>
-			<p:dataTable value="#{produtoMB.produtos}" var="p" styleClass="dados"
-				rowClasses="impar, par" rows="5" paginator="true"
-				paginatorPosition="both"
-				paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
-				currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} records"
-				rowsPerPageTemplate="5,10,{ShowAll|'All'}">
-				<p:column headerText="Nome">					
-					#{p.nome}
-				</p:column>
-				<p:column>
-					<f:facet name="header">Decrição</f:facet>
-				#{p.descricao}
-			</p:column>
-				<p:column>
-					<f:facet name="header">Preço</f:facet>
-				#{p.preco}
-			</p:column>
-				<p:column>
-					<f:facet name="header">Ações</f:facet>
-					<h:commandLink styleClass="btnacao">
-						<h:graphicImage title="Editar" alt="Editar"
-							url="resources/imagens/edit.png" styleClass="btnacao" />
-						<f:ajax render=":cadastro"></f:ajax>
-						<f:setPropertyActionListener value="#{p}"
-							target="#{produtoMB.produto}"></f:setPropertyActionListener>
-					</h:commandLink>
-					<h:commandLink action="#{produtoMB.remove(p)}" styleClass="btnacao">
-						<h:graphicImage title="Remover" alt="Remover"
-							url="resources/imagens/delete.png" styleClass="btnacao" />
-					</h:commandLink>					
-				</p:column>
-			</p:dataTable>
+        <!-- FORMULÁRIO DE CADASTRO -->
+        <h:form id="cadastro">
 
-		</h:form>
-	</ui:define>
+            <h:messages styleClass="erros" />
+
+            <h2>
+                <h:outputText value="Novo Produto"
+                    rendered="#{empty produtoMB.produto.id}" />
+
+                <h:outputText value="Editar Produto"
+                    rendered="#{not empty produtoMB.produto.id}" />
+            </h2>
+
+            <fieldset>
+                <legend>Dados do Produto</legend>
+
+                <!-- Código -->
+                <h:outputLabel value="Código:" for="codigo" />
+
+                <h:inputText id="codigo"
+                    value="#{produtoMB.produto.codigo}"
+                    required="true"
+                    requiredMessage="Informe o código do produto.">
+
+                    <f:validateLength maximum="50" />
+                </h:inputText>
+
+                <!-- Nome -->
+                <h:outputLabel value="Nome:" for="nome" />
+
+                <h:inputText id="nome"
+                    value="#{produtoMB.produto.nome}"
+                    required="true"
+                    requiredMessage="Informe o nome do produto.">
+
+                    <f:validator validatorId="comecaComMaiuscula" />
+                </h:inputText>
+
+                <!-- Descrição -->
+                <h:outputLabel value="Descrição:" for="descricao" />
+
+                <h:inputText id="descricao"
+                    value="#{produtoMB.produto.descricao}" />
+
+                <!-- Preço -->
+                <h:outputLabel value="Preço:" for="preco" />
+
+                <h:inputText id="preco"
+                    type="number"
+                    pt:step="0.01"
+                    value="#{produtoMB.produto.preco}"
+                    required="true"
+                    requiredMessage="Informe o preço do produto.">
+
+                    <f:validateDoubleRange minimum="0" />
+                </h:inputText>
+
+                <!-- Estoque -->
+                <h:outputLabel value="Quantidade em estoque:"
+                    for="estoque" />
+
+                <h:inputText id="estoque"
+                    type="number"
+                    value="#{produtoMB.produto.quantidadeEstoque}"
+                    required="true"
+                    requiredMessage="Informe a quantidade em estoque.">
+
+                    <f:validateLongRange minimum="0" />
+                </h:inputText>
+
+                <!-- Categoria -->
+                <h:outputLabel value="Categoria:" for="categoria" />
+
+                <h:selectOneMenu id="categoria"
+                    value="#{produtoMB.categoriaId}"
+                    required="true"
+                    requiredMessage="Selecione uma categoria.">
+
+                    <f:selectItem
+                        itemLabel="Selecione uma categoria"
+                        itemValue="#{null}"
+                        noSelectionOption="true" />
+
+                    <f:selectItems
+                        value="#{produtoMB.categorias}"
+                        var="categoria"
+                        itemValue="#{categoria.id}"
+                        itemLabel="#{categoria.nome}" />
+
+                </h:selectOneMenu>
+
+                <!-- Botão Gravar -->
+                <h:commandButton value="Gravar"
+                    action="#{produtoMB.grava}"
+                    style="display: inline">
+
+                    <f:ajax execute="@form"
+                        render=":cadastro :lista" />
+                </h:commandButton>
+
+                <!-- Botão Cancelar -->
+                <h:commandButton value="Cancelar"
+                    action="#{produtoMB.cancela}"
+                    rendered="#{not empty produtoMB.produto.id}"
+                    immediate="true"
+                    style="display: inline; margin-left: 8px;">
+
+                    <f:ajax execute="@this"
+                        render=":cadastro" />
+                </h:commandButton>
+
+            </fieldset>
+        </h:form>
+
+        <!-- LISTAGEM DOS PRODUTOS -->
+        <h:form id="lista">
+
+            <h2>Lista de Produtos</h2>
+
+            <p:dataTable
+                value="#{produtoMB.produtos}"
+                var="p"
+                styleClass="dados"
+                rowClasses="impar,par"
+                rows="5"
+                paginator="true"
+                paginatorPosition="both"
+                paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} records"
+                rowsPerPageTemplate="5,10,{ShowAll|'All'}"
+                emptyMessage="Nenhum produto cadastrado.">
+
+                <!-- Código -->
+                <p:column headerText="Código">
+                    #{p.codigo}
+                </p:column>
+
+                <!-- Nome -->
+                <p:column headerText="Nome">
+                    #{p.nome}
+                </p:column>
+
+                <!-- Descrição -->
+                <p:column headerText="Descrição">
+                    #{p.descricao}
+                </p:column>
+
+                <!-- Preço -->
+                <p:column headerText="Preço">
+                    <h:outputText value="#{p.preco}">
+                        <f:convertNumber
+                            type="currency"
+                            locale="pt_BR"
+                            currencySymbol="R$ " />
+                    </h:outputText>
+                </p:column>
+
+                <!-- Estoque -->
+                <p:column headerText="Estoque">
+                    #{p.quantidadeEstoque}
+                </p:column>
+
+                <!-- Categoria -->
+                <p:column headerText="Categoria">
+                    #{p.categoria.nome}
+                </p:column>
+
+                <!-- Ações -->
+                <p:column headerText="Ações">
+
+                    <!-- Editar -->
+                    <h:commandLink
+                        action="#{produtoMB.editar(p)}"
+                        styleClass="btnacao">
+
+                        <h:graphicImage
+                            title="Editar"
+                            alt="Editar"
+                            url="resources/imagens/edit.png"
+                            styleClass="btnacao" />
+
+                        <f:ajax execute="@this"
+                            render=":cadastro" />
+                    </h:commandLink>
+
+                    <!-- Remover -->
+                    <h:commandLink
+                        action="#{produtoMB.remove(p)}"
+                        styleClass="btnacao">
+
+                        <h:graphicImage
+                            title="Remover"
+                            alt="Remover"
+                            url="resources/imagens/delete.png"
+                            styleClass="btnacao" />
+
+                        <f:ajax execute="@this"
+                            render=":lista" />
+                    </h:commandLink>
+
+                </p:column>
+
+            </p:dataTable>
+
+        </h:form>
+
+    </ui:define>
 </ui:composition>
 </html>
